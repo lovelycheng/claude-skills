@@ -38,6 +38,20 @@ python tools/install.py --dest "$HOME/.claude/skills" --apply use-case-discovery
 
 之后按需调用 `map`、`analyze` 和 `review`。要跨会话继续，指定可写的输出目录，下一次用 `resume` 读取断点。详见[记录格式](skills/use-case-discovery/OUTPUT-CONTRACT.md)和[人工回归用例](skills/use-case-discovery/EVAL-CASES.md)。
 
+## 从现有代码梳理领域模型
+
+[domain-model-discovery](skills/domain-model-discovery/SKILL.md) 用来核对开发中容易混用的业务概念。它从一次具体操作追到规则判定、状态写入和异步处理，再把实现翻译成便于团队讨论的说法。
+
+```powershell
+python tools/install.py --dest "$HOME/.claude/skills" --apply domain-model-discovery
+```
+
+```text
+/domain-model-discovery 从取消预约开始，查清“已取消”和“已释放”是不是一回事
+```
+
+输出分为实现证据、建议用语和未决问题。已有的团队约定需注明出处，不能根据代码推断出团队共识。见[讨论稿示例](skills/domain-model-discovery/references/review.md)。该技能依赖宿主读取项目源码，不附带自动扫描器。
+
 ## 安装华为云插件
 
 下面的命令只安装华为云插件。访问私有仓库需要本机 Git 已具备读取权限。

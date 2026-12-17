@@ -98,3 +98,7 @@
 !/skills/use-case-discovery/EVAL-CASES.md
 !/skills/use-case-discovery/agents/
 !/skills/use-case-discovery/agents/openai.yaml
+!/skills/domain-model-discovery/agents/
+!/skills/domain-model-discovery/agents/openai.yaml
+!/skills/domain-model-discovery/references/
+!/skills/domain-model-discovery/references/review.md
