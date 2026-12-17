@@ -22,6 +22,22 @@ python tools/install.py --dest "$HOME/.claude/skills" --apply auto-commit code-r
 
 [upstream.json](upstream.json) 单独记录第三方技能的来源，未锁定版本。`python tools/upstream.py` 只打印候选安装命令，使用前需核对上游目录及许可证。
 
+## 从页面发现业务功能
+
+[use-case-discovery](skills/use-case-discovery/SKILL.md) 从 App 截图、HTML 原型或现行页面开始，先列出操作和状态，再按需核对前端事件、接口、后端实现及规则。只有截图时，记录的是候选操作，不能证明功能已经实现。
+
+```powershell
+python tools/install.py --dest "$HOME/.claude/skills" --apply use-case-discovery
+```
+
+在 Claude Code 中手动调用。将路径换成本地原型或已脱敏的截图。
+
+```text
+/use-case-discovery inventory ./prototypes/rooms.html
+```
+
+之后按需调用 `map`、`analyze` 和 `review`。要跨会话继续，指定可写的输出目录，下一次用 `resume` 读取断点。详见[记录格式](skills/use-case-discovery/OUTPUT-CONTRACT.md)和[人工回归用例](skills/use-case-discovery/EVAL-CASES.md)。
+
 ## 安装华为云插件
 
 下面的命令只安装华为云插件。访问私有仓库需要本机 Git 已具备读取权限。

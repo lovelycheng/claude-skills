@@ -94,3 +94,7 @@
 !/.claude-plugin/
 !/.claude-plugin/marketplace.json
 !/plugins/huawei-cloud/README.md
+!/skills/use-case-discovery/OUTPUT-CONTRACT.md
+!/skills/use-case-discovery/EVAL-CASES.md
+!/skills/use-case-discovery/agents/
+!/skills/use-case-discovery/agents/openai.yaml
