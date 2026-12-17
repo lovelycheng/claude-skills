@@ -1,0 +1,6 @@
+interface:
+  display_name: "Technical Solution Design"
+  short_description: "Analyze code, clarify gaps, and draft technical solutions."
+  default_prompt: "Use $design-technical-solution to analyze this requirement and prepare a technical solution."
+policy:
+  allow_implicit_invocation: false

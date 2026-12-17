@@ -1,0 +1,19 @@
+{
+  "project_id": "",
+  "project_name": "",
+  "description": "",
+  "repos": [
+    {
+      "key": "",
+      "repo_id": 0,
+      "name": "",
+      "description": "",
+      "http_url": "",
+      "owner": "",
+      "default_branch": "",
+      "aliases": [],
+      "build_job": "",
+      "deploy_job": ""
+    }
+  ]
+}

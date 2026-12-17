@@ -1,0 +1,21 @@
+{
+  "name": "",
+  "project_id": "",
+  "full_name": "",
+  "pipeline_id": "",
+  "region": "",
+  "choose_stages": [
+    {
+      "id": "",
+      "name": ""
+    }
+  ],
+  "variables": [
+    {
+      "name": "",
+      "default": "",
+      "env_sit": "",
+      "description": ""
+    }
+  ]
+}
