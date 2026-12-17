@@ -173,7 +173,7 @@ def query(cmd,cred,project):
         return {"status":result.get("status"),"duration":result.get("duration")}
     return {"total":data.get("total"),"page_size":len(data["issues"])}
 
-def cluster(cmd, project):
+def deployments(project):
     rows=(project.parent/"cce/targets.tsv").read_text(encoding="utf8").splitlines()
     targets=[row.split("\t") for row in rows[1:] if row.startswith("default\t")]
     if len(targets)!=1:
@@ -184,21 +184,13 @@ def cluster(cmd, project):
     def get(resource):
         args=["kubectl","--context",context,"--namespace",ns,"--request-timeout=20s","get",resource,"-o","json"]
         return json.loads(subprocess.run(args,check=True,capture_output=True,timeout=25).stdout)["items"]
-    if cmd=="deployments":
-        items=get("deployments")
-        return {"total":len(items),"not_ready":sum(
-            d.get("status",{}).get("availableReplicas",0)!=d["spec"].get("replicas",1) for d in items)}
-    containers=[s for p in get("pods") for s in p.get("status",{}).get("containerStatuses",[])]
-    versions={}
-    for item in containers:
-        if item.get("imageID"):
-            versions.setdefault(item["image"],set()).add(item["imageID"])
-    return {"containers":len(containers),"tags_with_multiple_ids":sum(len(v)>1 for v in versions.values()),
-            "unknown":sum(not s.get("imageID") for s in containers)}
+    items=get("deployments")
+    return {"total":len(items),"not_ready":sum(
+        d.get("status",{}).get("availableReplicas",0)!=d["spec"].get("replicas",1) for d in items)}
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument("command",choices=["init","status","issues","pipeline","folder","deployments","images"])
+    parser.add_argument("command",choices=["init","status","issues","pipeline","folder","deployments"])
     cmd=parser.parse_args().command
     if cmd=="init":
         window().mainloop()
@@ -206,8 +198,8 @@ def main():
     cred,project=load()
     if cmd=="folder":
         os.startfile(HOME/"metadata")
-    elif cmd in ("deployments","images"):
-        print(json.dumps(cluster(cmd,project)))
+    elif cmd=="deployments":
+        print(json.dumps(deployments(project)))
     elif cmd=="status":
         repos=json.loads((project/"repos.json").read_text(encoding="utf8"))
         if not isinstance(repos,dict) or repos.get("project_id")!=project.name or not isinstance(repos.get("repos"),list):

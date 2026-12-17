@@ -81,15 +81,12 @@ class Offline(unittest.TestCase):
         data={"items":[{"spec":{"replicas":2},"status":{"availableReplicas":1}}]}
         with patch.object(cloud.subprocess,"run") as run:
             run.return_value.stdout=json.dumps(data)
-            self.assertEqual(cloud.cluster("deployments",p),{"total":1,"not_ready":1})
+            self.assertEqual(cloud.deployments(p),{"total":1,"not_ready":1})
             self.assertEqual(run.call_args.args[0][1:5],["--context","demo","--namespace","sample"])
-            data={"items":[{"status":{"containerStatuses":[{"image":"example","imageID":"v1"},{"image":"example","imageID":"v2"},{}]}}]}
-            run.return_value.stdout=json.dumps(data)
-            self.assertEqual(cloud.cluster("images",p),{"containers":3,"tags_with_multiple_ids":1,"unknown":1})
             (p.parent/"cce/targets.tsv").write_text("header\ndefault\t--invalid\t\tsample\n")
             with self.assertRaises(ValueError):
-                cloud.cluster("images",p)
-            self.assertEqual(run.call_count,2)
+                cloud.deployments(p)
+            self.assertEqual(run.call_count,1)
     def test_endpoint(self):
         cloud.enroll(self.d,self.home)
         c,p=cloud.load(self.home)
