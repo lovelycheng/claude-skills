@@ -1,52 +1,44 @@
-# 可迁移的开发技能
+# claude-skills
 
-本仓库包含 43 个通用技能和一个独立的 Windows 华为云插件。上游项目索引见 [upstream.json](upstream.json)，其中 39 个名称仅供查找，未锁定版本或复制源码。安装上游技能前请核对项目中的实际目录和许可证。
+我在后端开发中使用的一组 Agent 技能，主要涉及代码审查、Java 测试和提交前检查。大部分技能是给 Agent 的操作说明。能直接运行的脚本及其依赖列在下面。
 
-运行 `python tools/upstream.py` 可以生成上游安装命令清单。它不会执行下载或运行上游代码。先检查每个项目列出的技能名称和版本，再决定是否使用。部分上游目录名称可能已变化。
+| 目录 | 内容 | 依赖 |
+| --- | --- | --- |
+| [auto-commit](skills/auto-commit) | 分析 Git 差异，生成提交分组建议 | Git、Node.js |
+| [design-technical-solution](skills/design-technical-solution) | 技术方案模板、Mermaid 代码块检查与语法校验 | Python、Node.js，语法校验需 Mermaid |
+| [其他技能](skills) | 代码审查、单元测试、故障排查等工作步骤 | 依赖当前项目提供的工具和权限 |
+| [huawei-cloud](plugins/huawei-cloud) | 本机初始化、CodeArts 只读查询、CCE 部署统计 | Windows、Python 3.10+，集群查询另需 kubectl |
 
-## 在新机器上使用
+## 安装普通技能
 
-在仓库根目录使用 Python 3.10 或更高版本。第一条命令预览，第二条只安装所选技能，第三条安装全部通用技能。默认目录是当前用户的 `.codex/skills`，已有同名目录会跳过。可用 `--dest` 指定另一处技能目录。
+在仓库根目录运行。第一条只预览，第二条安装到 Claude Code 用户目录。省略 `--dest` 时默认安装到当前用户的 `.codex/skills`。
 
 ```powershell
-python tools/install.py
-python tools/install.py --apply auto-commit code-review
-python tools/install.py --apply
+python tools/install.py --dest "$HOME/.claude/skills" auto-commit code-review
+python tools/install.py --dest "$HOME/.claude/skills" --apply auto-commit code-review
 ```
 
-需要按原目录结构使用配套脚本和参考资料。重新加载客户端后检查技能列表。部分 Java 技能需要项目自己的测试与覆盖率工具。提交规划使用 Node.js，技术方案图表校验还可能需要 Mermaid 依赖。工具缺失时应明确标注未验证项。
+安装器跳过已有目录。安装 `code-review` 时会一并安装它引用的 `to-business-scenarios`。不指定名称时选择全部普通技能。部分技能经过简化，例如日志查询只保留排查步骤，不包含内部平台的连接配置和访问脚本。
 
-### 迁移范围
+[upstream.json](upstream.json) 单独记录第三方技能的来源，未锁定版本。`python tools/upstream.py` 只打印候选安装命令，使用前需核对上游目录及许可证。
 
-保留了 auto-commit、code-review、codebase-memory、design-technical-solution、fix-java-ut、generate-java-ut、improve-java-ut-coverage、implement-spec 和 writing-for-agents 的主要原文与配套资源，调整了可移植路径和技能声明。其余 34 个通用技能为重写的操作指南。没有分发内部系统适配器、账号、样本数据、浏览器会话或企业配置。日志查询、缺陷修改、工单写入和发布均需在授权环境中完成。原有自动化脚本不会随安装器一起恢复。
+## 安装华为云插件
 
-## 华为云插件
-
-将 [plugins/huawei-cloud](plugins/huawei-cloud) 整个目录作为本地插件使用。保留 plugin.json、skills、templates 和 cloud.py 的相对位置。无需安装插件也可以执行以下命令。
+下面的命令只安装华为云插件。访问私有仓库需要本机 Git 已具备读取权限。
 
 ```powershell
-python plugins/huawei-cloud/cloud.py init
-python plugins/huawei-cloud/cloud.py status
-python plugins/huawei-cloud/cloud.py folder
+claude plugin marketplace add https://github.com/lovelycheng/claude-skills.git
+claude plugin install huawei-cloud@lovelycheng
 ```
 
-1. 使用带 Tk 的 Windows Python。首次运行在本机窗口填写 IAM 所属账号、用户、密码、区域与 CodeArts 项目 ID。后者与 IAM 区域项目名是不同字段。工作项和流水线查询采用 IAM 密码认证，不支持额外的 MFA 或单点登录挑战。请使用获准的最小权限账号。
-2. 保存时不联网。登录信息由 Windows DPAPI 按当前用户加密，项目和集群元数据以普通文件存于 `%LOCALAPPDATA%\SkillKit\HuaweiCloud`，同一 Windows 用户下的程序仍可能访问这些数据。不要同步该目录。旧版配置不会被导入或改写。需要更换账号时，关闭相关进程，移走原目录并重新初始化。
-3. status 只核对本机结构。folder 打开元数据目录。项目子目录中的 repos.json 和流水线 JSON 可以按 [空模板](plugins/huawei-cloud/templates) 维护，当前支持一个默认项目和一条流水线。targets.tsv 的第二列填本机 kubectl context，第一列使用 default。没有现成的 kubeconfig 时不要运行集群查询。
-4. 仅经授权运行以下命令。issues 和 pipeline 会向指定区域的华为云 IAM 请求短期令牌，分别查询第一页工作项数量或最近流水线状态。deployments 调用已有 kubectl 上下文，汇总可用副本数与期望值不一致的部署。插件不创建证书或发起发布。
+已有本地副本时，可在仓库根目录用 `claude plugin marketplace add "$((Get-Location).Path)"` 代替第一条命令。重新打开 Claude Code，运行 `/huawei-cloud:huawei-init`。详见[配置与命令](plugins/huawei-cloud/README.md)。
+
+## 本地检查
 
 ```powershell
-python plugins/huawei-cloud/cloud.py issues
-python plugins/huawei-cloud/cloud.py pipeline
-python plugins/huawei-cloud/cloud.py deployments
-```
-
-## 发布前检查
-
-```powershell
-python -B tests/test_cloud.py
+python -B -m unittest discover -s tests -v
 python tools/check.py
 git diff --cached --check
 ```
 
-测试使用虚构资料和临时目录。检查脚本对照 files.json 核验 Git 暂存文件及常见敏感内容。清单是当前版本快照，不能代替人工审阅。变更时先复核逐文件差异，再更新清单中的 SHA-256（按 LF 换行）。禁止强制添加运行目录、密钥、备份或本地配置。离线包可用 `git clone claude-skills.bundle claude-skills` 恢复。
+插件测试使用临时目录和模拟响应，不验证真实云账号与网络连通性。`tools/check.py` 比较 Git 暂存区与 `files.json` 的文件清单和 SHA-256（统一为 LF 换行），同时检查部分敏感信息格式。更新清单前请先审阅差异，避免把本机配置和凭据提交到仓库。

@@ -90,3 +90,7 @@
 !/skills/writing-for-agents/SKILL-MECHANICS.md
 !/skills/writing-for-agents/agents/openai.yaml
 !/files.json
+
+!/.claude-plugin/
+!/.claude-plugin/marketplace.json
+!/plugins/huawei-cloud/README.md

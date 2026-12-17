@@ -1,0 +1,13 @@
+{
+  "name": "lovelycheng",
+  "owner": {
+    "name": "lovelycheng"
+  },
+  "plugins": [
+    {
+      "name": "huawei-cloud",
+      "source": "./plugins/huawei-cloud",
+      "description": "Windows IAM setup, read-only CodeArts queries and CCE deployment checks."
+    }
+  ]
+}
