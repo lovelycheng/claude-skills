@@ -160,7 +160,7 @@ def query(cmd,cred,project):
         host="cloudpipeline-ext"
         path=f"/v5/{project.name}/api/pipelines/{ids[0]}/pipeline-runs/detail"
     elif cmd=="issues":
-        host="projectman"
+        host="projectman-ext"
         path=f"/v4/projects/{project.name}/issues?offset=0&limit=50"
     else:
         raise ValueError()
