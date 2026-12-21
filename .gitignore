@@ -102,3 +102,5 @@
 !/skills/domain-model-discovery/agents/openai.yaml
 !/skills/domain-model-discovery/references/
 !/skills/domain-model-discovery/references/review.md
+
+!/LICENSE
